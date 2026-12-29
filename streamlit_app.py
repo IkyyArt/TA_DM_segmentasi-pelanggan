@@ -13,7 +13,7 @@ import pandas as pd
 import joblib
 import streamlit as st
 
-st.set_page_config(page_title="Segmentasi Pelanggan Mall", page_icon="🛍️", layout="centered")
+st.set_page_config(page_title="Segmentasi Pelanggan Mall", page_icon=":material/storefront:", layout="centered")
 
 
 @st.cache_resource
@@ -149,7 +149,8 @@ def fitur_2():
     peta = DATA[["annual_income_k", "spending_score"]].copy()
     peta["Kelompok"] = ["Segmen terpilih" if s == pilihan else "Segmen lain" for s in DATA["segmen"]]
     st.write("**Posisi segmen pada peta pelanggan**")
-    st.scatter_chart(peta, x="annual_income_k", y="spending_score", color="Kelompok")
+    st.scatter_chart(peta.sort_values("Kelompok"), x="annual_income_k", y="spending_score", color="Kelompok",
+                     x_label="Pendapatan (ribu $)", y_label="Spending score")
 
     # perbandingan dengan rata-rata seluruh pelanggan
     banding = pd.DataFrame({
@@ -167,7 +168,8 @@ def fitur_3():
     st.write(f"Gambaran {len(DATA)} pelanggan dalam {len(NAMES)} segmen hasil K-Means.")
 
     st.write("**Sebaran pelanggan** (pendapatan vs spending score)")
-    st.scatter_chart(DATA, x="annual_income_k", y="spending_score", color="segmen")
+    st.scatter_chart(DATA, x="annual_income_k", y="spending_score", color="segmen",
+                     x_label="Pendapatan (ribu $)", y_label="Spending score")
 
     st.write("**Jumlah pelanggan per segmen**")
     st.bar_chart(DATA["segmen"].value_counts())
@@ -241,7 +243,16 @@ def fitur_4():
 
 
 # ------------------------------------------------------------ halaman utama
-st.title("🛍️ Segmentasi Pelanggan Mall")
+st.markdown("""<style>
+.block-container {max-width: 860px; padding-top: 3.5rem;}
+h1 {font-size: 1.9rem !important; padding-bottom: .25rem !important;}
+h3 {font-size: 1.3rem !important;}
+[data-testid="stMetric"] {border: 1px solid #D5DBE3; border-radius: 4px; padding: .75rem;}
+[data-testid="stMetricValue"] {font-size: 1.6rem;}
+</style>""", unsafe_allow_html=True)
+
+st.title("Segmentasi Pelanggan Mall")
+st.caption("Tentukan segmen pelanggan dan lihat saran pemasarannya.")
 
 tab1, tab2, tab3, tab4 = st.tabs(["1. Tentukan Segmen", "2. Strategi", "3. Dashboard", "4. Unggah CSV"])
 with tab1:
