@@ -1,5 +1,6 @@
 name: Jaga aplikasi tetap bangun
 on:
+  push:
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
