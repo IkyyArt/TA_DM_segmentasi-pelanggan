@@ -211,19 +211,30 @@ def fitur_4():
     if "spending_score" not in df.columns:
         df["spending_score"] = None
 
-    hasil, metode = [], []
+    hasil, metode, keyakinan, rentang = [], [], [], []
     for _, r in df.iterrows():
         if pd.notna(r["spending_score"]):
             hasil.append(NAMES[segmen_dari_skor(r["annual_income_k"], r["spending_score"])])
             metode.append("K-Means")
+            keyakinan.append("-")
         else:
             proba = segmen_dari_profil(r["age"], r["annual_income_k"], r["gender"])
             hasil.append(NAMES[max(proba, key=proba.get)])
             metode.append("Random Forest (perkiraan)")
+            keyakinan.append(f"{max(proba.values()):.0%}")
+        # usia hanya dipakai Random Forest, jadi hanya dicek bila skor belum ada
+        luar = not (RNG["annual_income_k"][0] <= r["annual_income_k"] <= RNG["annual_income_k"][1])
+        if pd.isna(r["spending_score"]):
+            luar = luar or not (RNG["age"][0] <= r["age"] <= RNG["age"][1])
+        rentang.append("Ya" if luar else "Tidak")
     df["segmen"] = hasil
     df["metode"] = metode
+    df["keyakinan"] = keyakinan
+    df["di_luar_rentang"] = rentang
 
     st.success(f"{len(df)} pelanggan berhasil diproses.")
+    if "Ya" in rentang:
+        st.warning(f"{rentang.count('Ya')} baris di luar rentang data latih, hasilnya kurang dapat diandalkan.")
     st.dataframe(df, hide_index=True)
     st.bar_chart(df["segmen"].value_counts())
     st.download_button("Unduh hasil (CSV)", df.to_csv(index=False), "hasil_segmentasi.csv", "text/csv")
